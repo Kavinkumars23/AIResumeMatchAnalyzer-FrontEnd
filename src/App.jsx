@@ -10,33 +10,39 @@ function App() {
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
 
+const [error, setError] = useState("");
+
 const handleAnalyze = async (e) => {
-  e.preventDefault()
+  e.preventDefault();
+
+  if (!resumeFile) {
+    setError("Please upload a resume.");
+    return;
+  }
+
+  if (!jobDescription || jobDescription.trim().length === 0) {
+    setError("Please enter a job description.");
+    return;
+  }
+
+  setError("");
 
   try {
-    const formData = new FormData()
-    formData.append("ResumeFile", resumeFile)
-    formData.append("JobDescription", jobDescription)
-
-    console.log("Resume File:", resumeFile)
-    console.log("Job Description:", jobDescription)
-
-    for (let pair of formData.entries()) {
-      console.log(pair[0], pair[1])
-    }
-
+    const formData = new FormData();
+    formData.append("ResumeFile", resumeFile);
+    formData.append("JobDescription", jobDescription);
+    setLoading(true);
     const response = await axios.post(
       "https://localhost:7179/api/ResumeAnalysis/analyze",
       formData
-    )
+    );
 
-    setResult(response.data)
+    setResult(response.data);
+    setLoading(false);
   } catch (error) {
-    console.error("Full error:", error)
-    console.error("Response data:", error.response?.data)
-    console.error("Status:", error.response?.status)
+    console.error(error);
   }
-}
+};
   return (
     <div>
 
@@ -50,6 +56,11 @@ const handleAnalyze = async (e) => {
       />
 
       {result && <ResultCard result={result} />}
+      {error && (
+  <div className="error-box">
+    {error}
+  </div>
+)}
 
     </div>
   )
